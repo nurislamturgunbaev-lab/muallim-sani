@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b272a">
+<meta name="description" content="Муаллим сани: от арабских букв к чтению Корана по таджвиду — аркада с озвучкой и проверкой произношения.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Муаллим сани</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Playfair+Display:wght@700&family=Golos+Text:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: тёплая ночная аркада, бережная к священному тексту
+   IDEA: путь под аркой мечети в ночной пустыне; уровни — восьмиконечные звёзды-изразцы
+   PICTURE: силуэт мечети на закате с полумесяцем, золотая арка над картой, карточки уровней
+   COLOUR and TYPE: изумрудная ночь, золото, кремовый текст; Playfair Display, Golos Text, Amiri
+   LAYOUT: колонка телефона до 480px; уровни строками: звезда, карточка, замок; нижний лист с подсказкой */
+:root{color-scheme:dark;--bg:#071b1e;--ink:#f4ecd8;--mut:#a9bdb6;--gold:#e2b75a;--gold2:#b4862c;--goldl:#f7dc94;--card:#0f3034;--card2:#123a3e;--line:#2b5556;--tq:#3fae9c;--tqd:#0f4a44;--red:#e5675c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:linear-gradient(#0b272a,#061618 70%) fixed;color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.app{max-width:480px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;position:relative;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.ic{width:22px;height:22px;fill:currentColor;flex:none}
+/* шапка */
+.hero{position:relative;padding:22px 20px 18px;overflow:hidden;background:radial-gradient(ellipse 70% 55% at 85% 72%,#c9783b88,transparent 70%),radial-gradient(ellipse 90% 60% at 80% 90%,#7a4a2a66,transparent 70%),linear-gradient(#0a2023,#123638 60%,#0d2b2e)}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 46% 9%,#fff8 50%,transparent 51%),radial-gradient(1px 1px at 64% 26%,#fff7 50%,transparent 51%),radial-gradient(1.3px 1.3px at 30% 40%,#fff6 50%,transparent 51%)}
+.moon{position:absolute;left:36%;top:16px;width:34px;fill:#f6e3a8;filter:drop-shadow(0 0 10px #f6e3a8aa)}
+.mosque{position:absolute;right:-6px;bottom:96px;width:58%;max-width:270px;opacity:.95}
+.chips{position:relative;z-index:2;display:flex;gap:8px;justify-content:flex-end}
+.chip{display:flex;align-items:center;gap:6px;background:#0a2224cc;border:1.5px solid var(--gold2);border-radius:99px;padding:6px 14px;font-weight:700;font-size:16px}
+.chip .ic{width:19px;height:19px;color:var(--gold)}
+.hero h1{position:relative;z-index:2;margin:26px 0 0;font:700 clamp(34px,10.4vw,48px)/1.02 "Playfair Display",Georgia,serif;color:#f8efd8;text-shadow:0 2px 14px #000c;white-space:nowrap}
+.sub{position:relative;z-index:2;display:flex;align-items:center;gap:10px;margin:8px 0 0;color:var(--gold);font-size:16px;max-width:66%}
+.sub i{flex:0 0 46px;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}.sub i:last-child{transform:scaleX(-1)}
+.bk{position:relative;z-index:2;display:flex;justify-content:center;max-width:66%;margin-top:4px;color:var(--gold)}
+.bk .ic{width:30px;height:30px}
+.tog{position:relative;z-index:2;display:inline-flex;align-items:center;gap:10px;margin-top:16px;background:#0c2c2ecc;border:1.5px solid #3a7f74;border-radius:99px;padding:12px 22px;min-height:48px;font-size:16px}
+.tog[aria-pressed=true]{background:#0f4a44;border-color:var(--tq)}
+.tog .ic{color:var(--ink)}
+.note{position:relative;z-index:2;display:flex;align-items:center;gap:14px;margin:14px 0 0;font-size:15px;color:#d6dfd8;line-height:1.4}
+.nb{flex:none;width:46px;height:46px;border:1.5px solid var(--gold2);border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--gold);background:#0a2224aa}
+/* арка и уровни */
+.frame{position:relative;margin:26px 10px 0;padding:44px 14px 0;border-inline:1.5px solid #c9a24f99;background:radial-gradient(ellipse at 50% 0,#12393c,#0a2326 60%) ;border-radius:0}
+.arch{position:absolute;left:-1.5px;right:-1.5px;top:-62px;width:calc(100% + 3px);height:70px;fill:none;stroke:#c9a24fbb;stroke-width:1.5;vector-effect:non-scaling-stroke}
+.arch path{fill:#0f3437}
+.world{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:22px}
+.world:first-of-type{margin-top:0}
+.world b{display:inline-flex;align-items:center;gap:10px;padding:10px 26px;font-size:20px;font-weight:700;background:linear-gradient(#155248,#0d3a35);border:1.5px solid var(--gold);border-radius:14px;clip-path:polygon(14px 0,calc(100% - 14px) 0,100% 50%,calc(100% - 14px) 100%,14px 100%,0 50%);box-shadow:inset 0 0 0 1px #0006}
+.world b .ic{color:var(--gold);width:24px;height:24px}
+.laurel{width:22px;height:34px;color:#c9a24f}.laurel.flip{transform:scaleX(-1)}
+.wsub{text-align:center;margin:8px 0 14px;color:#d6dfd8;font-size:16px}
+.lvls{position:relative;display:flex;flex-direction:column;gap:16px;padding:6px 0 10px}
+.lvls::before{content:"";position:absolute;left:6px;top:46px;bottom:46px;border-left:2px dashed #c9a24f88}
+.lv{position:relative;display:block;width:100%;min-height:96px;text-align:start;padding-left:22px}
+.lv::before{content:"";position:absolute;left:1px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:var(--gold);box-shadow:0 0 8px #e2b75a88;z-index:1}
+.lv .card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 10px;margin-left:44px;min-height:84px;padding:12px 16px 12px 66px;margin-top:6px;background:linear-gradient(90deg,#123b3e,#0d2d30);border:1.5px solid #2f5d5c;border-radius:20px}
+.lv .nm{font-size:17px;line-height:1.25;font-weight:600;color:#e9e3d2}
+.lv .st{display:flex;gap:4px;grid-row:2}.lv .st .ic{width:20px;height:20px;color:#3a5a5c}.lv .st .on{color:var(--gold)}
+.lv .end{grid-row:1/3;grid-column:2;color:#8fa6a2}.lv .end .ic{width:26px;height:26px}
+.lv .tile{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:92px;height:92px}
+.tile,.tbig{display:flex;align-items:center;justify-content:center}
+.tile,.tile .in,.tbig,.tbig .in{clip-path:polygon(50% 0,64.6% 14.6%,85.4% 14.6%,85.4% 35.4%,100% 50%,85.4% 64.6%,85.4% 85.4%,64.6% 85.4%,50% 100%,35.4% 85.4%,14.6% 85.4%,14.6% 64.6%,0 50%,14.6% 35.4%,14.6% 14.6%,35.4% 14.6%)}
+.tile{background:#7f9696}.tile .in,.tbig .in{position:absolute;inset:5px;background:radial-gradient(circle at 40% 30%,#2f5357,#1c393e)}
+.tile .g{position:relative;font:700 40px/1 Amiri,serif;color:#f1ead6;padding-bottom:6px}.tile .g.sm{font-size:22px}
+.lv.cur .tile,.lv.done .tile{background:linear-gradient(135deg,#fff1b8,#c48e2a 55%,#f2cf72)}
+.lv.cur .tile .in,.lv.done .tile .in{background:radial-gradient(circle at 40% 30%,#ffe7a0,#e3ad41 55%,#b57d1f)}
+.lv.cur .tile .g,.lv.done .tile .g{color:#2c1a03}
+.lv.cur .tile{filter:drop-shadow(0 0 12px #f1c45ecc)}
+.lv.cur .card{border-color:var(--gold);background:linear-gradient(90deg,#1b4442,#12332f)}
+.lv.cur .end{color:var(--ink)}
+.lv.done .card{border-color:#8a7337}
+.lv.lock .nm{color:#c6cfca}
+.lv.cur .tile{animation:glow 2s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 20px #f6d27aff)}}
+.dunes{display:block;width:calc(100% + 28px);margin:20px -14px 0;height:80px}
+.author{text-align:center;color:#7d8f8b;font-size:13px;margin:0 -14px;padding:10px 16px 24px;background:#081f22}
+/* игра */
+.bar{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:28px}
+.prog{flex:1;height:14px;background:#0c2a2d;border:1px solid var(--line);border-radius:99px;overflow:hidden}
+.prog i{display:block;height:100%;background:linear-gradient(var(--goldl),var(--gold2));border-radius:99px;transition:width .3s}
+.hearts{display:flex;gap:2px;color:var(--red)}.hearts .off{color:#2f4d4f}
+.stage{flex:1;padding:4px 18px 200px;display:flex;flex-direction:column;gap:16px}
+.q{font:700 24px/1.2 "Playfair Display",Georgia,serif;margin:6px 0 0;color:#f8efd8}
+.big{align-self:center;background:radial-gradient(circle at 50% 30%,#1b4a4b,#0e2f32);border:2px solid var(--gold2);border-radius:28px;min-width:170px;padding:10px 26px;text-align:center;box-shadow:0 0 24px #e2b75a22,0 8px 0 #041214}
+.big .g{font-family:"Amiri Quran",Amiri,serif;font-size:96px;line-height:1.45;direction:rtl;color:var(--goldl)}
+.big.long .g{font-size:30px;line-height:2}
+.big .s{color:var(--mut);font-size:15px;padding-bottom:6px}
+.spk{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.pill{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid #3a7f74;border-radius:99px;padding:10px 18px;min-height:46px;font-weight:600;font-size:15px}
+.pill .ic{color:var(--gold)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opts.one{grid-template-columns:1fr}
+.opt{background:linear-gradient(#123b3e,#0d2d30);border:1.5px solid #2f5d5c;border-radius:18px;min-height:86px;padding:8px;box-shadow:0 5px 0 #041214;font-size:18px;font-weight:600}
+.opt .g{font-family:"Amiri Quran",Amiri,serif;font-size:44px;line-height:1.4;direction:rtl;display:block;font-weight:400;color:var(--goldl)}
+.opt.sm .g{font-size:22px;line-height:1.9}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 #041214}
+.opt.ok{background:#145a4c;border-color:var(--tq)}.opt.bad{background:#5a2522;border-color:var(--red)}
+.learn,.lcard{background:linear-gradient(#123b3e,#0d2d30);border:1.5px solid #2f5d5c;border-radius:20px;padding:16px;font-size:16px}
+.learn h3{margin:0 0 6px;font-size:19px;color:var(--goldl)}
+.lhead{display:flex;gap:16px;align-items:center}
+.tbig{position:relative;flex:none;width:112px;height:112px;background:linear-gradient(135deg,#fff1b8,#c48e2a 55%,#f2cf72)}
+.tbig .in{background:radial-gradient(circle at 40% 30%,#ffe7a0,#e3ad41 55%,#b57d1f)}
+.tbig .g{position:relative;font:700 56px/1 Amiri,serif;color:#2c1a03;padding-bottom:8px}
+.lhead h3{margin:0 0 8px;font:700 26px/1.1 "Playfair Display",Georgia,serif}
+.arn{font-family:Amiri,serif;font-weight:400;color:var(--gold);font-size:24px}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tag{font-size:13px;padding:4px 10px;border-radius:99px;border:1px solid #3d6a69;background:#0a2427}
+.tag.th{border-color:var(--gold);color:var(--goldl)}.tag.qq{border-color:#5aa0e0;color:#a9d1f5}.tag.gh{border-color:#4fc18f;color:#a6ecc9}.tag.md{border-color:#ec7d70;color:#ffc1b8}.tag.wh{border-color:#b98be0;color:#e2c9f7}
+.mk{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin:14px 0;padding:12px;background:#0a2427;border-radius:16px}
+.mouth{width:100%;max-width:330px;height:auto;justify-self:center}
+.mouth .ln{fill:none;stroke:#7fa39c;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mouth .lb{fill:#9fb6b0;font:11px "Golos Text",sans-serif}
+.mouth .hl{fill:#e2b75a55}.mouth .pt{fill:var(--goldl)}
+.mouth circle.hl,.mouth ellipse.hl,.mouth rect.hl{animation:beat 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes beat{50%{transform:scale(1.25);opacity:.6}}
+.mk p{margin:4px 0 0;font-size:14px;line-height:1.4}.mk .zn{color:var(--goldl);font-weight:600}
+.kk{display:block;font-size:14px;color:var(--gold);margin:12px 0 8px;font-weight:600}
+.mk .kk{margin:0}
+.sylrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sy{background:#0a2427;border:1.5px solid #2f5d5c;border-radius:14px;padding:6px 2px 8px;display:flex;flex-direction:column;align-items:center;min-height:44px}
+.sy .g{font:400 34px/1.5 Amiri,serif;color:var(--goldl)}.sy b{font-size:16px}.sy small{font-size:11px;color:var(--mut);text-align:center;line-height:1.2}
+.sy:active{border-color:var(--gold)}
+.forms{font-family:Amiri,serif;font-size:34px;direction:rtl;text-align:center;letter-spacing:.2em;color:var(--goldl)}
+.formsl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);direction:rtl;padding:0 6px}
+.mic{align-self:center;width:112px;height:112px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#ffe7a0,#d9a23a 60%,#a8741c);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px #e2b75a33,0 7px 0 #6e4a10;color:#2c1a03}
+.mic .ic{width:52px;height:52px}
+.mic.on{animation:pulse 1s infinite;background:radial-gradient(circle at 40% 30%,#ffb2a8,#e5675c 60%,#a83a30);color:#fff}
+@keyframes pulse{50%{transform:scale(1.07)}}
+.heard{text-align:center;color:var(--mut);min-height:1.5em;font-size:15px}
+.heard b{color:var(--ink);font-family:Amiri,"Golos Text",serif;font-size:20px}
+.meter{height:12px;background:#0a2427;border:1px solid var(--line);border-radius:99px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--tq),var(--goldl));transition:width .4s}
+.self{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sheet{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:480px;padding:14px 18px calc(16px + env(safe-area-inset-bottom));background:#0c2a2d;border-top:2px solid var(--gold2);border-radius:22px 22px 0 0;z-index:8;max-height:60dvh;overflow:auto}
+.sheet.good{background:#0e3b35;border-color:var(--tq)}.sheet.bad{background:#3a1c1b;border-color:var(--red)}
+.sheet h4{margin:0 0 4px;font-size:20px}
+.sheet.good h4{color:#8ff0dc}.sheet.bad h4{color:#ffaaa1}
+.sheet p{margin:0 0 10px;font-size:15px}
+.sheet .row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.go{width:100%;min-height:54px;border-radius:16px;background:linear-gradient(#f3cf73,#d29d34);color:#2b1b02;font-weight:800;font-size:18px;box-shadow:0 5px 0 #7a5410}
+.go.alt{background:var(--card);color:var(--ink);box-shadow:0 5px 0 #041214;border:1.5px solid #2f5d5c}
+.res{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:14px}
+.res h2{font:700 34px/1.1 "Playfair Display",Georgia,serif;margin:0}
+.res .stars{display:flex;gap:8px}.res .stars .ic{width:64px;height:64px;color:#2f4d4f}.res .stars .on{color:var(--gold);animation:pop .5s backwards}
+.res .stars .on:nth-child(2){animation-delay:.2s}.res .stars .on:nth-child(3){animation-delay:.4s}
+@keyframes pop{from{transform:scale(0)}}
+.res p{color:var(--mut);margin:0;max-width:32ch}
+@media(max-width:380px){.lv .card{padding-left:60px}.lv .tile{width:84px;height:84px}.sylrow{grid-template-columns:repeat(2,minmax(0,1fr))}.mk{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.lv.cur .tile,.mic.on,.res .stars .on,.mouth .hl{animation:none}}
+</style>
+</head>
+<body>
+<div class="app" id="app"><p style="padding:40px 20px;text-align:center">Загрузка уровней…</p></div>
+<script>
+{
+const F='َ',K='ِ',D='ُ',S='ْ',SH='ّ';
+const L=[
+['ا','Алиф','أَلِف','',0,0,'Своего звука не имеет: продлевает фатху (мадд «аа») или служит опорой для хамзы أ. Хамза — короткая смычка в глубине гортани.'],
+['ب','Ба','بَاء','б',0,1,'Обе губы плотно смыкаются. При сукуне — калькаля, лёгкий отскок звука.'],
+['ت','Та','تَاء','т',0,1,'Кончик языка касается корней верхних передних зубов. Тонкий звук.'],
+['ث','Са','ثَاء','с',0,1,'Межзубный: кончик языка между передними зубами, как английское th в слове think.'],
+['ج','Джим','جِيم','дж',0,1,'Середина языка прижимается к твёрдому нёбу, звонкое «дж». При сукуне — калькаля.'],
+['ح','Ха','حَاء','х',0,1,'Из середины гортани: горло слегка сжато, сильный глухой выдох, как при дыхании на стекло. Без хрипа.'],
+['خ','Хо','خَاء','х',1,1,'Из верхней части гортани, с хрипом, как немецкое ch в Bach. Твёрдая буква: с фатхой звучит как «хо».'],
+['د','Даль','دَال','д',0,0,'Кончик языка у корней верхних зубов. При сукуне — калькаля.'],
+['ذ','Заль','ذَال','з',0,0,'Межзубный звонкий: кончик языка между зубами, как th в английском this.'],
+['ر','Ро','رَاء','р',1,0,'Кончик языка один раз ударяет в нёбо, без раската. С фатхой и даммой — твёрдая «ро», с кясрой — мягкая «ри».'],
+['ز','Зай','زَاي','з',0,0,'Свистящий звонкий: кончик языка у нижних зубов. Обычное «з».'],
+['س','Син','سِين','с',0,1,'Свистящий: кончик языка у нижних зубов. Тонкое «с».'],
+['ش','Шин','شِين','ш',0,1,'Середина языка к нёбу, звук рассеивается по рту. Мягче русского «ш».'],
+['ص','Сад','صَاد','с',1,1,'Твёрдое «с»: корень языка поднят к нёбу, звук густой — «со».'],
+['ض','Дад','ضَاد','д',1,1,'Боковой край языка прижимается к верхним коренным зубам. Твёрдое, густое «до».'],
+['ط','То','طَاء','т',1,1,'Твёрдое «т», корень языка поднят. При сукуне — калькаля.'],
+['ظ','За','ظَاء','з',1,1,'Твёрдый межзубный: кончик языка между зубами, корень поднят. Густое «зо».'],
+['ع','Айн','عَيْن','ъ',0,1,'Из середины гортани: горло сжимается и даёт напряжённый звонкий звук.'],
+['غ','Гайн','غَيْن','г',1,1,'Из верхней части гортани, звонкое грассирующее «г», как французское r. Твёрдая: «го».'],
+['ف','Фа','فَاء','ф',0,1,'Верхние зубы касаются внутренней стороны нижней губы.'],
+['ق','Каф','قَاف','к',1,1,'Корень языка упирается в мягкое нёбо, глубже, чем у кяф. Твёрдое «ко». При сукуне — калькаля.'],
+['ك','Кяф','كَاف','к',0,1,'Задняя часть языка у нёба, ближе к зубам, чем у каф. Тонкое «к».'],
+['ل','Лям','لَام','л',0,1,'Края языка касаются нёба за верхними зубами. Мягкое «ль»; твёрдым бывает только в слове «Аллах» после фатхи или даммы.'],
+['م','Мим','مِيم','м',0,1,'Губы смыкаются. С шаддой — гунна, носовой звук на 2 хараката.'],
+['ن','Нун','نُون','н',0,1,'Кончик языка у нёба за верхними зубами. С шаддой — гунна на 2 хараката.'],
+['ه','Һа','هَاء','һ',0,1,'Из самой глубины гортани — лёгкий выдох, как английское h. Не путайте с ح.'],
+['و','Вав','وَاو','в',0,0,'Губы округляются, не касаясь зубов, как английское w. После даммы продлевает «у».'],
+['ي','Йа','يَاء','й',0,1,'Середина языка к твёрдому нёбу — «й». После кясры продлевает «и».']];
+const ZW='‍';
+const vow=(i,v)=>{const t=L[i][4]&&!(i===9&&v===K);return v===F?(t?'о':'а'):v===K?(t?'ы':'и'):'у'};
+const base=i=>i===0?'أ':L[i][0],cons=i=>L[i][3];
+const forms=i=>{const c=L[i][0];return L[i][5]?[c,c+ZW,ZW+c+ZW,ZW+c]:[c,c,ZW+c,ZW+c]};
+const LES={
+harakat:{t:'Огласовки',rule:'Фатха (черта над буквой) — «а», кясра (черта под буквой) — «и», дамма (завиток над буквой) — «у». Читаем коротко, на один харакат. У твёрдых букв خ ص ض ط ظ غ ق ر фатха звучит как «о».',f:i=>[F,K,D].map(v=>[base(i)+v,cons(i)+vow(i,v)])},
+sukun:{t:'Сукун',skip:[0],rule:'Сукун (кружок) — буква без гласной, она закрывает слог: أَبْ — «аб». Буквы ق ط ب ج د с сукуном читаются с калькалёй — лёгким отскоком.',f:i=>[['أَ','а'],['إِ','и'],['أُ','у']].map(([p,v])=>[p+L[i][0]+S,v+cons(i)])},
+tanwin:{t:'Танвин',rule:'Танвин — двойная огласовка, добавляет «н»: ـً «ан», ـٍ «ин», ـٌ «ун». Алиф после фатха-танвина не читается.',f:i=>[[base(i)+'ً'+(i?'ا':''),cons(i)+vow(i,F)+'н'],[base(i)+'ٍ',cons(i)+vow(i,K)+'н'],[base(i)+'ٌ',cons(i)+'ун']]},
+shadda:{t:'Шадда',skip:[0],rule:'Шадда удваивает букву: أَبَّ — «аб-ба». Держите удвоение. На ن и م с шаддой — гунна, носовой звук на 2 хараката.',f:i=>[F,K,D].map(v=>['أَ'+L[i][0]+SH+v,'а'+cons(i)+'-'+cons(i)+vow(i,v)])},
+madd:{t:'Мадд',rule:'Мадд — долгий звук на 2 хараката: фатха + алиф = «аа», кясра + йа = «ии», дамма + вав = «уу». Не тяните дольше без причины.',f:i=>[[base(i)+F+'ا',cons(i)+vow(i,F)+vow(i,F)],[base(i)+K+'ي',cons(i)+'ии'],[base(i)+D+'و',cons(i)+'уу']]}};
+const W=[['كَتَبَ','катаба','написал'],['ذَهَبَ','захаба','ушёл'],['جَلَسَ','джаляса','сел'],['قَلَمٌ','калямун','перо'],['بَابٌ','бабун','дверь'],['كِتَابٌ','китабун','книга'],['بَيْتٌ','байтун','дом'],['نُورٌ','нурун','свет'],['رَبٌّ','раббун','Господь'],['سَمَاءٌ','самаун','небо'],['أَرْضٌ','ардун','земля'],['رَسُولٌ','расулун','посланник'],['الْقَمَرُ','аль-камару','луна'],['الشَّمْسُ','аш-шамсу','солнце'],['اللَّهُ','Аллаху','Аллах'],['الرَّحْمَٰنُ','ар-Рахману','Милостивый'],['صَلَاةٌ','салятун','молитва'],['قُرْآنٌ','Кур’анун','Коран']];
+const R=[
+['Изхар','ء ه ع ح غ خ','Нун с сукуном или танвин перед горловыми буквами читаются ясно, без носового звука.',[['مَنْ آمَنَ','ман амана'],['عَلِيمٌ حَكِيمٌ','‘алимун хаким'],['أَنْعَمْتَ','ан‘амта']]],
+['Идгам с гунной','ي ن م و','Нун с сукуном или танвин сливается со следующей буквой, звук уходит в нос на 2 хараката.',[['مَنْ يَقُولُ','май-якулу'],['مِنْ وَالٍ','мив-валь'],['مِنْ نِعْمَةٍ','мин-ни‘матин']]],
+['Идгам без гунны','ل ر','Нун полностью исчезает, следующая буква удваивается, носового звука нет.',[['مِنْ رَبِّهِمْ','мир-раббихим'],['هُدًى لِلْمُتَّقِينَ','худал-лил-муттакин']]],
+['Икляб','ب','Нун с сукуном или танвин перед ба превращается в мим со скрытой гунной на 2 хараката.',[['مِنْ بَعْدِ','мим-ба‘ди'],['سَمِيعٌ بَصِيرٌ','сами‘ум-басир']]],
+['Ихфа','остальные 15 букв','Нун скрывается: язык не касается нёба, звук идёт в нос 2 хараката.',[['مِنْ شَرِّ','мин шарри'],['أَنْتُمْ','антум'],['مِنْ قَبْلُ','мин каблу']]],
+['Гунна на шадде','نّ مّ','Нун и мим с шаддой всегда читаются с гунной — носовым звуком на 2 хараката.',[['إِنَّا','инна'],['ثُمَّ','сумма']]],
+['Мим с сукуном','م','Перед ب — ихфа шафави с гунной, перед م — идгам с гунной, перед остальными — ясный мим.',[['تَرْمِيهِمْ بِحِجَارَةٍ','тармихим бихиджара'],['لَهُمْ مَا','ляхум-ма'],['لَهُمْ فِيهَا','ляхум фиха']]],
+['Калькаля','ق ط ب ج د','Эти буквы с сукуном или при остановке читаются с лёгким отскоком. Сильнее — в конце аята.',[['أَحَدْ','ахад'],['الْفَلَقْ','аль-фалак'],['لَمْ يَلِدْ','лям ялид']]],
+['Мадд табии','ا و ي','Естественное удлинение долгой гласной без хамзы и сукуна после неё — ровно 2 хараката.',[['قَالَ','каля'],['قِيلَ','киля'],['يَقُولُ','якулу']]],
+['Мадд с хамзой','мадд + ء','Муттасыль (хамза в том же слове) и мунфасыль (хамза в следующем слове) — тянем 4–5 харакатов.',[['جَاءَ','джа-а'],['السَّمَاءِ','ас-самаи'],['يَا أَيُّهَا','йа аййюха']]],
+['Мадд лязим','мадд + шадда','После мадда постоянный сукун или шадда — строго 6 харакатов. При остановке в конце аята — мадд ариз: 2, 4 или 6.',[['الضَّالِّينَ','ад-доллин'],['دَابَّةٍ','даббатин']]],
+['Солнечные буквы','ال','Перед солнечной буквой лям в «аль» не читается, буква удваивается. Перед лунной (ا ب غ ح ج ك و خ ف ع ق ي م ه) — лям читается.',[['الشَّمْسُ','аш-шамсу'],['الْقَمَرُ','аль-камару']]],
+['Лям в слове «Аллах»','اللَّه','После фатхи или даммы лям твёрдый («Оллох»), после кясры — мягкий («Аллах»).',[['قَالَ اللَّهُ','каляЛлоху'],['بِسْمِ اللَّهِ','бисмиЛляхи']]],
+['Твёрдая и мягкая ра','ر','С фатхой и даммой ра твёрдая, с кясрой — мягкая.',[['رَبِّ','робби'],['رِجَالٌ','риджалун']]]];
+const CONF={0:[8,9],2:[13],4:[5,6],5:[4,11],6:[4,5],9:[8,5],10:[8,5,11],11:[5,10,13],12:[11],13:[11,8,2],8:[0,9,10]};
+const conflict=(a,b)=>(CONF[a]||[]).includes(b)||(CONF[b]||[]).includes(a);
+const Q=[
+{t:'Аль-Фатиха',a:[
+['بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ','Лям в слове «Аллах» мягкий — после кясры. Ра в «ар-Рахман» солнечная, с шаддой, твёрдая. В конце — мадд ариз при остановке.'],
+['الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ','Ха в «аль-хамду» — из середины гортани, без хрипа. Ра в «рабби» твёрдая, с шаддой. В конце — мадд ариз.'],
+['الرَّحْمَٰنِ الرَّحِيمِ','Ра солнечная: лям не читается, ра удваивается. Маленький алиф над мим — мадд табии на 2 хараката.'],
+['مَالِكِ يَوْمِ الدِّينِ','«Малики» — мадд табии на 2 хараката. Даль солнечная, с шаддой. В конце — мадд ариз.'],
+['إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ','Удерживайте шадду на йа в «ийяка». ‘Айн — из середины горла. Ба с сукуном в «на‘буду» — калькаля.'],
+['اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ','Сад и та твёрдые: «сырот» читаем полным ртом. Каф в «мустаким» — твёрдый, из глубины.'],
+['صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ','«Ан‘амта» — изхар: нун перед ‘айн ясный. Гайн и дад твёрдые. В «ад-доллин» — мадд лязим, строго 6 харакатов.']]},
+{t:'Аль-Ихлас',a:[
+['قُلْ هُوَ اللَّهُ أَحَدٌ','После «хува» лям в слове «Аллах» твёрдый. При остановке на «ахад» — калькаля на даль.'],
+['اللَّهُ الصَّمَدُ','Сад солнечная, с шаддой, твёрдая. При остановке — калькаля на даль.'],
+['لَمْ يَلِدْ وَلَمْ يُولَدْ','Калькаля на даль в «ялид» и «юляд». Мим с сукуном перед йа — ясный.'],
+['وَلَمْ يَكُنْ لَهُ كُفُوًا أَحَدٌ','«Якун ляху» — идгам без гунны: «якул-ляху». «Куфуван ахад» — изхар танвина перед хамзой.']]},
+{t:'Аль-Фаляк',a:[
+['قُلْ أَعُوذُ بِرَبِّ الْفَلَقِ','Ра в «бирабби» с фатхой — твёрдая. При остановке на «аль-фалак» — калькаля на каф.'],
+['مِنْ شَرِّ مَا خَلَقَ','«Мин шарри» — ихфа: нун скрывается в нос на 2 хараката. Хо твёрдая. В конце — калькаля.'],
+['وَمِنْ شَرِّ غَاسِقٍ إِذَا وَقَبَ','«Гасикын иза» — изхар танвина перед хамзой. При остановке на «вакаб» — калькаля на ба.'],
+['وَمِنْ شَرِّ النَّفَّاثَاتِ فِي الْعُقَدِ','Нун с шаддой — гунна 2 хараката. Са межзубная. При остановке — калькаля на даль.'],
+['وَمِنْ شَرِّ حَاسِدٍ إِذَا حَسَدَ','Изхар танвина перед хамзой. При остановке на «хасад» — калькаля на даль.']]},
+{t:'Ан-Нас',a:[
+['قُلْ أَعُوذُ بِرَبِّ النَّاسِ','«Ан-нас» — нун с шаддой: гунна 2 хараката. В конце — мадд ариз.'],
+['مَلِكِ النَّاسِ','«Малики» — кратко, без удлинения. Гунна на нун с шаддой.'],
+['إِلَٰهِ النَّاسِ','Маленький алиф над лям — мадд табии на 2 хараката. Гунна на нун.'],
+['مِنْ شَرِّ الْوَسْوَاسِ الْخَنَّاسِ','«Мин шарри» — ихфа. «Аль-ханнас» — гунна на нун с шаддой.'],
+['الَّذِي يُوَسْوِسُ فِي صُدُورِ النَّاسِ','Син — ясный и тонкий, сад в «судури» — твёрдый. Мадд табии в «фи» и «судури».'],
+['مِنَ الْجِنَّةِ وَالنَّاسِ','«Миналь-джиннати» — нун с шаддой: гунна 2 хараката.']]},
+{t:'Аль-Кавсар',a:[
+['إِنَّا أَعْطَيْنَاكَ الْكَوْثَرَ','«Инна» — гунна. «Инна а‘тайнака» — мадд мунфасыль, 4–5 харакатов. Са межзубная.'],
+['فَصَلِّ لِرَبِّكَ وَانْحَرْ','Сад в «фасолли» твёрдая. «Ванхар» — изхар нуна перед ха.'],
+['إِنَّ شَانِئَكَ هُوَ الْأَبْتَرُ','«Инна» — гунна. Ба с сукуном в «аль-абтар» — калькаля.']]}];
+// ---------- утилиты
+const shuf=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+const take=(a,n)=>shuf(a).slice(0,n);
+function mk(c,pool,n=3){const o=shuf([c,...take(pool.filter(x=>x!==c),n)]);return{o,ans:o.indexOf(c)}}
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const I={heart:'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',star:'M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01z',mic:'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11z',spk:'M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05A4.5 4.5 0 0 0 16.5 12zM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23z',bolt:'M7 2v11h3v9l7-12h-4l4-8z',book:'M12 6.5C10.3 5.2 7.6 4.5 4 4.5v13c3.6 0 6.3.7 8 2 1.7-1.3 4.4-2 8-2v-13c-3.6 0-6.3.7-8 2zm-1 11.2c-1.6-.8-3.6-1.2-6-1.3V6c2.5.1 4.6.6 6 1.6zm8-1.3c-2.4.1-4.4.5-6 1.3V7.6c1.4-1 3.5-1.5 6-1.6z',lock:'M17 9h-1V7a4 4 0 0 0-8 0v2H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2zm-7-2a2 2 0 0 1 4 0v2h-4z',chev:'M9 5l7 7-7 7-1.4-1.4L13.2 12 7.6 6.4z'};
+const ic=(n,c='')=>`<svg viewBox="0 0 24 24" class="ic ${c}"><path d="${I[n]}"/></svg>`;
+// нормализация для сравнения речи
+function norm(s){return String(s).toLowerCase().normalize('NFKD')
+ .replace(/[̀-ͯؐ-ًؚ-ٰٟۖ-ۭـ‍]/g,'')
+ .replace(/[أإآٱ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ء/g,'')
+ .replace(/ё/g,'е').replace(/[ъь’‘'ʼ]/g,'').replace(/о/g,'а').replace(/ы/g,'и').replace(/э/g,'е')
+ .replace(/[^\p{L}]/gu,'').replace(/(.)\1+/g,'$1')}
+function lev(a,b){const m=a.length,n=b.length;if(!m||!n)return Math.max(m,n);let p=[...Array(n+1).keys()];for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function sim(heard,acc){const h=norm(heard);if(!h)return 0;let best=0;for(const a of acc){const x=norm(a);if(!x)continue;let s=1-lev(h,x)/Math.max(h.length,x.length);if(h.includes(x)&&x.length>=2)s=Math.max(s,.9);best=Math.max(best,s)}return best}
+const arLong=s=>s.replace(/َ/g,'ا').replace(/ِ/g,'ي').replace(/ُ/g,'و');
+// ---------- уровни
+const learnL=i=>({k:'learn',ar:L[i][0],t:'Буква '+L[i][1],x:L[i][6],forms:i,au:L[i][2]+'، '+[F,K,D].map(v=>base(i)+v).join(' ')});
+const listenL=(i,pool)=>{const m=mk(i,pool);return{k:'pick',q:'Послушай и выбери букву',au:L[i][2],opts:m.o.map(j=>({ar:L[j][0]})),ans:m.ans,ex:'Это «'+L[i][1]+'». '+L[i][6],exAr:L[i][2]}};
+const nameL=(i,pool)=>{const m=mk(i,pool);return{k:'pick',q:'Как называется эта буква?',big:L[i][0],opts:m.o.map(j=>({tx:L[j][1]})),ans:m.ans,ex:L[i][6],exAr:L[i][2]}};
+const sayL=i=>({k:'say',ar:L[i][0],s:'Скажи название: «'+L[i][1]+'»',au:L[i][2],acc:[L[i][2],L[i][1],cons(i)+vow(i,F),L[i][2].replace(/[ءا]/g,'')],thr:.55,x:L[i][6]});
+function genLetters(g,pool){const t=g.map(learnL);shuf(g).forEach(i=>t.push(listenL(i,pool)));shuf(g).forEach(i=>t.push(nameL(i,pool)));take(g,2).forEach(i=>t.push(sayL(i)));return t}
+function genBoss(){const all=[...L.keys()];return take(all,12).map((i,k)=>k%3===2?sayL(i):k%2?nameL(i,all):listenL(i,all))}
+function genSyl(m,g,intro){const s=LES[m],t=[];g=g.filter(i=>!(s.skip||[]).includes(i));
+ const ex=s.f(g[0]);if(intro)t.push({k:'learn',ar:ex.map(e=>e[0]).join(' '),t:s.t,x:s.rule,au:ex.map(e=>e[0]).join(' ')});
+ g.forEach((i,k)=>{const it=s.f(i),j=Math.floor(Math.random()*3);let other=null;for(let q=1;q<g.length&&!other;q++){const c=s.f(g[(k+q)%g.length])[j];if(!it.some(x=>x[1]===c[1]||x[0]===c[0]))other=c}if(!other)other=s.f(g[(k+1)%g.length])[j];const pool=shuf([...it,other]);const ans=pool.indexOf(it[j]);
+  if(k%2===0)t.push({k:'pick',q:'Послушай и выбери слог',au:it[j][0],opts:pool.map(p=>({ar:p[0]})),ans,ex:'Это «'+it[j][1]+'». '+s.rule,exAr:it[j][0]});
+  else t.push({k:'pick',q:'Как читается этот слог?',big:it[j][0],opts:pool.map(p=>({tx:p[1]})),ans,ex:'Читается «'+it[j][1]+'». '+L[i][6],exAr:it[j][0]})});
+ take(g,2).forEach(i=>{const it=s.f(i)[Math.floor(Math.random()*3)];t.push({k:'say',ar:it[0],s:'Прочитай вслух: «'+it[1]+'»',au:it[0],acc:[it[0],arLong(it[0]),it[1]],thr:.5,x:s.rule})});
+ return t}
+function genWords(ws){const t=[];ws.forEach((w,k)=>{if(k%2===0){const m=mk(w,W);t.push({k:'pick',q:'Что значит это слово?',big:w[0],bs:w[1],opts:m.o.map(x=>({tx:x[2]})),ans:m.ans,ex:'«'+w[1]+'» — '+w[2]+'.',exAr:w[0]})}
+ else{const m=mk(w,W);t.push({k:'pick',q:'Послушай и выбери слово',au:w[0],opts:m.o.map(x=>({ar:x[0],sm:1})),ans:m.ans,ex:'Прозвучало «'+w[1]+'» — '+w[2]+'.',exAr:w[0]})}});
+ take(ws,3).forEach(w=>t.push({k:'say',ar:w[0],s:'Прочитай слово: «'+w[1]+'» — '+w[2],au:w[0],acc:[w[0],w[1]],thr:.6,x:'Читай по слогам, затем слитно. Следи за огласовками.'}));return t}
+function genTaj(ix){const t=ix.map(i=>({k:'learn',ar:R[i][3][0][0],t:R[i][0],sub:R[i][1],x:R[i][2],au:R[i][3].map(e=>e[0]).join('، ')}));
+ const qs=[];ix.forEach(i=>R[i][3].slice(0,2).forEach(e=>qs.push([i,e])));
+ shuf(qs).forEach(([i,e])=>{const pool=[...R.keys()].filter(j=>j!==i&&!conflict(i,j));const o=shuf([i,...take(pool,3)]);t.push({k:'pick',q:'Какое правило таджвида здесь главное?',big:e[0],bs:e[1],long:1,opts:o.map(j=>({tx:R[j][0]})),ans:o.indexOf(i),one:1,ex:R[i][0]+': '+R[i][2],exAr:e[0]})});
+ take(ix,2).forEach(i=>{const e=R[i][3][0];t.push({k:'say',ar:e[0],s:'Прочитай с правилом «'+R[i][0]+'»',au:e[0],acc:[e[0],e[1]],thr:.6,x:R[i][2]})});return t}
+function genSur(q){const t=[];q.a.forEach((a,i)=>{t.push({k:'learn',ar:a[0],t:q.t+' · аят '+(i+1),x:a[1],au:a[0],long:1});t.push({k:'say',ar:a[0],s:'Прочитай аят '+(i+1),au:a[0],acc:[a[0]],thr:.65,x:a[1],long:1})});
+ take([...q.a.keys()],2).forEach(i=>{const m=mk(i,[...q.a.keys()],Math.min(2,q.a.length-1));t.push({k:'pick',q:'Какой аят прозвучал?',au:q.a[i][0],opts:m.o.map(j=>({ar:q.a[j][0],sm:1})),ans:m.ans,one:1,ex:q.a[i][1],exAr:q.a[i][0]})});return t}
+const LV=[],WD=[];
+const world=(t,s)=>WD.push({t,s,from:LV.length});
+world('Мир 1 · Буквы','28 букв и их махрадж');
+const G=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[16,17,18,19],[20,21,22,23],[24,25,26,27]];
+G.forEach((g,k)=>LV.push({w:0,name:g.map(i=>L[i][1]).join(', '),icon:L[g[0]][0],gen:()=>genLetters(g,G.slice(0,Math.max(k+1,2)).flat())}));
+LV.push({name:'Босс: весь алфавит',icon:'أب',gen:genBoss});
+world('Мир 2 · Огласовки','Фатха, кясра, дамма');
+[[0,1,2,3,4,5,6],[7,8,9,10,11,12,13],[14,15,16,17,18,19,20],[21,22,23,24,25,26,27]].forEach((g,k)=>LV.push({name:'Слоги: '+g.slice(0,3).map(i=>L[i][1]).join(', ')+'…',icon:L[g[0]][0]+F,gen:()=>genSyl('harakat',shuf(g),k===0)}));
+world('Мир 3 · Знаки','Сукун, танвин, шадда, мадд');
+['sukun','tanwin','shadda','madd'].forEach(m=>LV.push({name:LES[m].t,icon:LES[m].f(1)[0][0],gen:()=>genSyl(m,take([...L.keys()].slice(1),6),true)}));
+world('Мир 4 · Слова','Читаем целые слова');
+LV.push({name:'Первые слова',icon:'كَتَبَ',gen:()=>genWords(W.slice(0,9))},{name:'Слова Корана',icon:'اللَّه',gen:()=>genWords(W.slice(9))});
+world('Мир 5 · Таджвид','Правила чтения Корана');
+LV.push({name:'Нун и танвин',icon:'نْ',gen:()=>genTaj([0,1,2,3,4])},{name:'Гунна, мим, калькаля',icon:'نّ',gen:()=>genTaj([5,6,7,8])},{name:'Мадды, лям, ра',icon:'آ',gen:()=>genTaj([9,10,11,12,13])});
+world('Мир 6 · Суры','Читаем Коран');
+Q.forEach(q=>LV.push({name:q.t,icon:q.a[0][0].split(' ')[0],gen:()=>genSur(q)}));
+// ---------- звук
+let tts=null,dict=null,native=window.SpeechRecognition||window.webkitSpeechRecognition,nativeOK=!!native;
+try{if(window.claude&&claude.use){claude.use('tts').then(t=>{tts=t}).catch(()=>{});claude.use('dictation').then(d=>{dict=d;if(d)wireDict(d);if(view==='map')drawMap()}).catch(()=>{})}}catch(e){}
+let slow=store.get('ms-slow',true);
+let voices=[];const sy=window.speechSynthesis;const lv=()=>{try{voices=sy?sy.getVoices():[]}catch(e){}};lv();if(sy)try{sy.onvoiceschanged=lv}catch(e){}
+function webSpeak(text,lang){if(!sy)return;try{sy.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang==='ar'?'ar-SA':'ru-RU';const v=voices.find(v=>v.lang&&v.lang.toLowerCase().startsWith(lang));if(v)u.voice=v;u.rate=slow?.6:.9;sy.speak(u)}catch(e){}}
+function speak(text,lang='ar'){if(tts){tts.speak(text,{language:lang,rate:slow?.7:1}).catch(e=>{if(e&&e.code!=='viewer_stopped'&&e.code!=='busy')webSpeak(text,lang)})}else webSpeak(text,lang)}
+let actx=null;function sfx(ok){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime;(ok?[660,880]:[300,220]).forEach((f,k)=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.type=ok?'sine':'triangle';g.gain.setValueAtTime(.0001,t+k*.12);g.gain.exponentialRampToValueAtTime(.18,t+k*.12+.02);g.gain.exponentialRampToValueAtTime(.0001,t+k*.12+.2);o.connect(g).connect(actx.destination);o.start(t+k*.12);o.stop(t+k*.12+.22)})}catch(e){}}
+// ---------- распознавание
+let rec={on:false,text:'',cb:null,timer:0};
+function wireDict(d){d.onPartial(({text})=>{if(rec.on){showHeard(rec.text+' '+text,true);rec.part=text}});d.onFinal(({text})=>{if(rec.on){rec.text+=' '+text;rec.part='';showHeard(rec.text,true)}});d.onState(({state,reason})=>{if(state==='idle'&&rec.on)finishRec()})}
+function micMode(){return dict?'dict':nativeOK?'native':'none'}
+function startRec(long,cb){rec={on:true,text:'',part:'',cb,alts:[]};setMic(true);showHeard('Слушаю…',false);
+ const lim=long?12000:4000;
+ if(dict){const p=dict.start();p.catch(e=>{rec.on=false;setMic(false);if(e&&(e.code==='not_granted'||e.reason==='not_granted'||e==='not_granted'))dict=null;showHeard('Микрофон недоступен — оцени себя сам.',false);selfMode()});rec.timer=setTimeout(()=>{try{dict.stop()}catch(e){}},lim);return}
+ if(nativeOK){try{const r=new native();rec.r=r;r.lang='ar-SA';r.maxAlternatives=5;r.interimResults=true;
+  r.onresult=e=>{let t='';rec.alts=[];for(const res of e.results){t+=res[0].transcript+' ';if(res.isFinal)for(const a of res)rec.alts.push(a.transcript)}rec.text=t;showHeard(t,true)};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){nativeOK=false;rec.on=false;setMic(false);showHeard('Микрофон недоступен — оцени себя сам.',false);selfMode()}};
+  r.onend=()=>{if(rec.on)finishRec()};r.start();rec.timer=setTimeout(()=>{try{r.stop()}catch(e){}},lim)}catch(e){nativeOK=false;rec.on=false;setMic(false);selfMode()}}}
+function stopRec(){clearTimeout(rec.timer);if(dict)dict.stop().catch(()=>{});else if(rec.r)try{rec.r.stop()}catch(e){}}
+function finishRec(){if(!rec.on)return;rec.on=false;clearTimeout(rec.timer);setMic(false);const t=(rec.text+' '+(rec.part||'')).trim();rec.cb&&rec.cb(t,rec.alts)}
+// ---------- состояние
+let prog=store.get('ms-prog',{stars:{},xp:0});
+let view='map',P=null;
+const app=document.getElementById('app');
+const unlocked=i=>i===0||(prog.stars[i-1]||0)>0;
+const totalStars=()=>Object.values(prog.stars).reduce((a,b)=>a+b,0);
+// ---------- таджвид буквы: махрадж и сыфаты
+const ZONE=['jawf','lips','tipg','inter','mid','tmid','ttop','tipg','inter','tip','whis','whis','mid','whis','side','tipg','inter','tmid','ttop','lt','qaf','back','tip','lips','tip','tdeep','lips','mid'];
+const ZN={jawf:['Полость рта и горла (джауф)',0,0],lips:['Обе губы',22,85],lt:['Нижняя губа и кончики верхних зубов',30,80],inter:['Кончик языка между передними зубами',38,84],whis:['Кончик языка у нижних передних зубов',44,92],tipg:['Кончик языка и корни верхних зубов',46,68],tip:['Кончик языка и нёбо за верхними зубами',56,60],side:['Боковой край языка и верхние коренные зубы',80,68],mid:['Середина языка и твёрдое нёбо',98,56],back:['Задняя часть языка и нёбо',130,58],qaf:['Корень языка и мягкое нёбо',152,66],ttop:['Верхняя часть гортани',175,82],tmid:['Середина гортани',175,115],tdeep:['Нижняя часть гортани',175,150]};
+function mouth(z){const [n,x,y]=ZN[z];const hl=z==='jawf'?`<ellipse class="hl" cx="105" cy="60" rx="58" ry="9"/><rect class="hl" x="164" y="70" width="16" height="85" rx="8"/>`:`<circle class="hl" cx="${x}" cy="${y}" r="11"/><circle class="pt" cx="${x}" cy="${y}" r="4.5"/>`;
+ return `<svg viewBox="0 0 220 170" class="mouth" role="img" aria-label="${n}"><g class="ln"><path d="M40 46Q100 16 172 42"/><path d="M38 62Q70 46 110 48Q150 50 168 66L166 78"/><path d="M186 58V166"/><path d="M44 100Q60 80 95 72Q135 66 158 84Q166 100 166 166"/><path d="M14 58Q6 70 20 74Q28 72 33 64"/><path d="M16 112Q8 100 20 96Q28 98 33 104"/><path d="M34 62V76H40V62"/><path d="M36 104V92H42V104"/></g><g class="lb"><text x="92" y="28">нос</text><text x="82" y="44">нёбо</text><text x="92" y="112">язык</text><text x="190" y="104">горло</text><text x="2" y="134">губы</text></g>${hl}</svg>`}
+function tags(i){const t=[];const thick=[6,13,14,15,16,18,20];
+ if(i===0)t.push(['Буква мадда','md']);else if(i===9)t.push(['Твёрдая или мягкая — по огласовке','th']);else if(i===22)t.push(['Мягкая; твёрдая только в «Аллах»','tn']);else t.push(thick.includes(i)?['Твёрдая (тафхим)','th']:['Мягкая (таркик)','tn']);
+ if([1,4,7,15,20].includes(i))t.push(['Калькаля','qq']);if([10,11,13].includes(i))t.push(['Свистящая (сафир)','wh']);if([3,8,16].includes(i))t.push(['Межзубная','wh']);
+ if(i)t.push([[19,5,3,25,12,6,13,11,21,2].includes(i)?'С выдохом (хамс)':'Звонкая (джахр)','tn']);
+ if([23,24].includes(i))t.push(['Гунна на шадде','gh']);if([26,27].includes(i))t.push(['Буква мадда','md']);
+ if(i===12)t.push(['Рассеивание (тафашши)','tn']);if(i===14)t.push(['Протяжность (иститаля)','th']);if(i===9)t.push(['Без раската (такрир)','tn']);
+ return t.map(([n,c])=>`<span class="tag ${c}">${n}</span>`).join('')}
+function sylRow(i){const it=[F,K,D].map(v=>[base(i)+v,cons(i)+vow(i,v),v===F?'фатха':v===K?'кясра':'дамма']);
+ if(i)it.push(['أَ'+L[i][0]+S,'а'+cons(i),'сукун'+([1,4,7,15,20].includes(i)?' · калькаля':'')]);else it.push(['بَا','баа','мадд']);
+ return it.map(([a,t,n])=>`<button class="sy" data-say="${a}"><span class="g">${a}</span><b>${t}</b><small>${n}</small></button>`).join('')}
+// ---------- карта
+const LAUREL=`<svg viewBox="0 0 30 46" class="laurel" aria-hidden="true"><path d="M22 44C10 36 6 22 12 4" fill="none" stroke="currentColor" stroke-width="1.6"/>${[[13,8,-30],[10,15,-20],[9,23,-8],[11,31,8],[15,38,22]].map(([x,y,r])=>`<ellipse cx="${x-4}" cy="${y}" rx="5" ry="2.4" transform="rotate(${r} ${x} ${y})" fill="currentColor"/><ellipse cx="${x+4}" cy="${y+2}" rx="5" ry="2.4" transform="rotate(${-r-40} ${x} ${y})" fill="currentColor"/>`).join('')}</svg>`;
+function drawMap(){view='map';const curI=LV.findIndex((_,i)=>unlocked(i)&&!prog.stars[i]);const mm=micMode();
+ app.innerHTML=`<header class="hero">
+ <svg class="moon" viewBox="0 0 40 40" aria-hidden="true"><path d="M26 4a16 16 0 1 0 10 26A13 13 0 0 1 26 4z"/></svg>
+ <svg class="mosque" viewBox="0 0 300 170" aria-hidden="true"><defs><linearGradient id="ms" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b2326"/><stop offset="1" stop-color="#05141a"/></linearGradient></defs><g fill="url(#ms)">
+ <rect x="40" y="58" width="10" height="112"/><path d="M38 58h14l-7-26z"/><rect x="37" y="80" width="16" height="4"/>
+ <rect x="250" y="58" width="10" height="112"/><path d="M248 58h14l-7-26z"/><rect x="247" y="80" width="16" height="4"/>
+ <rect x="196" y="20" width="12" height="150"/><path d="M194 20h16l-8-20z"/><rect x="193" y="50" width="18" height="4"/><rect x="193" y="90" width="18" height="4"/>
+ <path d="M70 170V118h160v52z"/><path d="M90 120a60 52 0 0 1 120 0z"/><path d="M146 70h8l-4-14z"/><path d="M60 130a22 20 0 0 1 44 0zM196 130a22 20 0 0 1 44 0z"/></g>
+ <g fill="#f2b85e" opacity=".9">${[96,118,140,160,182,204].map(x=>`<rect x="${x}" y="136" width="6" height="14" rx="3"/>`).join('')}<rect x="143" y="150" width="14" height="20" rx="7"/></g></svg>
+ <div class="chips"><span class="chip">${ic('star')}${totalStars()}</span><span class="chip">${ic('bolt')}${prog.xp}</span></div>
+ <h1>Муаллим сани</h1><p class="sub"><i></i>от букв к чтению Корана<i></i></p><div class="bk">${ic('book')}</div>
+ <button class="tog" id="slow" aria-pressed="${slow}">${ic('spk')}Медленная озвучка</button>
+ <p class="note"><span class="nb">${ic('mic')}</span>${mm==='none'?'Распознавание речи здесь недоступно: в заданиях «Скажи вслух» вы оцениваете себя сами. Лучше всего работает Chrome.':'В заданиях с микрофоном приложение слушает вас и сравнивает с образцом.'}</p></header>
+ <section class="frame"><svg class="arch" viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true"><path d="M1 70V60C1 40 110 38 165 24C186 18 194 10 200 2C206 10 214 18 235 24C290 38 399 40 399 60V70"/></svg>
+ ${WD.map((w,wi)=>{const to=WD[wi+1]?WD[wi+1].from:LV.length;return `<div class="world">${LAUREL}<b>${ic('book')}${esc(w.t)}</b>${LAUREL.replace('class="laurel"','class="laurel flip"')}</div><p class="wsub">${esc(w.s)}</p><div class="lvls">${LV.slice(w.from,to).map((l,k)=>{const i=w.from+k,st=prog.stars[i]||0,open=unlocked(i);
+  const cls=i===curI?'cur':st?'done':open?'open':'lock';
+  return `<button class="lv ${cls}" data-lv="${i}" aria-label="Уровень ${i+1}: ${esc(l.name)}"${open?'':' disabled'}><span class="card"><span class="nm">${esc(l.name)}</span><span class="st">${[1,2,3].map(n=>ic('star',n<=st?'on':'')).join('')}</span><span class="end">${open?ic('chev'):ic('lock')}</span></span><span class="tile"><span class="in"></span><span class="g ${l.icon.length>2?'sm':''}">${l.icon}</span></span></button>`}).join('')}</div>`}).join('')}
+ <svg class="dunes" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 60Q80 20 170 52T400 40V90H0z" fill="#0b2a2c"/><path d="M0 75Q120 45 230 72T400 62V90H0z" fill="#081f22"/><path d="M230 72Q320 52 400 46" fill="none" stroke="#e2b75a" stroke-width="1.2" opacity=".6"/></svg>
+ <p class="author">Автор: Нурислам Тургунбаев</p></section>`;
+ const c=app.querySelector('.lv.cur');if(c)setTimeout(()=>c.scrollIntoView({block:'center'}),50)}
+function startLevel(i){P={i,tasks:LV[i].gen(),idx:0,hearts:3,miss:0,xp:0,total:0};P.total=P.tasks.length;view='play';drawTask()}
+function head(){return `<div class="bar"><button class="x" id="quit" aria-label="Выйти">×</button><div class="prog"><i style="width:${Math.round(P.idx/P.tasks.length*100)}%"></i></div><div class="hearts">${[1,2,3].map(n=>ic('heart',n>P.hearts?'off':'')).join('')}</div></div>`}
+function bigCard(ar,sub,long){return `<div class="big ${long||ar.length>6?'long':''}"><div class="g">${ar}</div>${sub?`<div class="s">${esc(sub)}</div>`:''}</div>`}
+function drawTask(){window.scrollTo(0,0);const t=P.tasks[P.idx];P.done=false;P.tries=0;let h=head()+'<div class="stage">';
+ if(t.k==='learn'&&t.forms!=null){const i=t.forms,z=ZONE[i];h+=`<p class="q">Новая буква</p><div class="lcard"><div class="lhead"><div class="tbig"><span class="in"></span><span class="g">${L[i][0]}</span></div><div><h3>${L[i][1]} <span class="arn">${L[i][2]}</span></h3><div class="tags">${tags(i)}</div></div></div>
+ <div class="mk">${mouth(z)}<div><b class="kk">Махрадж — откуда звук</b><p class="zn">${ZN[z][0]}</p><p>${esc(L[i][6])}</p></div></div>
+ <b class="kk">Как читается — нажми, чтобы услышать</b><div class="sylrow">${sylRow(i)}</div>
+ <b class="kk">Формы в слове</b><div class="forms">${forms(i).join(' ')}</div><div class="formsl"><span>отдельно</span><span>начало</span><span>середина</span><span>конец</span></div></div>
+ <div class="spk"><button class="pill" id="pAr">${ic('spk')}Слушать букву</button><button class="pill" id="pRu">${ic('spk')}Объяснение</button></div></div><div class="sheet"><button class="go" id="next">Понятно, дальше</button></div>`;app.innerHTML=h;speak(t.au);return}
+ if(t.k==='learn'){h+=`<p class="q">Новое: ${esc(t.t)}</p>${bigCard(t.ar,t.sub,t.long)}<div class="learn"><h3>Как читать по таджвиду</h3>${esc(t.x)}</div><div class="spk"><button class="pill" id="pAr">${ic('spk')}Слушать</button><button class="pill" id="pRu">${ic('spk')}Объяснение</button></div></div><div class="sheet"><button class="go" id="next">Понятно, дальше</button></div>`;app.innerHTML=h;speak(t.au);return}
+ if(t.k==='pick'){h+=`<p class="q">${esc(t.q)}</p>${t.big?bigCard(t.big,t.bs,t.long):`<div class="spk"><button class="pill" id="pAr" style="padding:18px 26px;font-size:18px">${ic('spk')}Слушать ещё раз</button></div>`}
+  <div class="opts ${t.one?'one':''}">${t.opts.map((o,k)=>`<button class="opt ${o.sm?'sm':''}" data-o="${k}">${o.ar?`<span class="g">${o.ar}</span>`:esc(o.tx)}</button>`).join('')}</div></div><div id="sh"></div>`;app.innerHTML=h;if(t.au)speak(t.au);return}
+ if(t.k==='say'){const mm=micMode();h+=`<p class="q">${esc(t.s)}</p>${bigCard(t.ar,'',t.long)}<div class="spk"><button class="pill" id="pAr">${ic('spk')}Образец</button></div>
+  ${mm!=='none'?`<button class="mic" id="mic" aria-label="Говорить">${ic('mic')}</button><div class="meter"><i id="mt"></i></div>`:''}<div class="heard" id="heard">${mm!=='none'?'Нажми на микрофон и произнеси':'Послушай образец, произнеси вслух и оцени себя'}</div><div id="selfBox"></div></div><div id="sh"></div>`;app.innerHTML=h;if(mm==='none')selfMode();return}}
+function selfMode(){const b=document.getElementById('selfBox');if(!b)return;b.innerHTML=`<div class="self"><button class="go alt" id="selfNo">Ещё раз</button><button class="go" id="selfOk">Получилось</button></div>`}
+function setMic(on){const m=document.getElementById('mic');if(m)m.classList.toggle('on',on)}
+function showHeard(t,isText){const e=document.getElementById('heard');if(!e)return;e.innerHTML=isText?`Я слышу: <b>${esc(t.trim())}</b>`:esc(t)}
+function sheet(good,title,text,exAr,extra=''){const s=document.getElementById('sh');s.innerHTML=`<div class="sheet ${good?'good':'bad'}"><h4>${esc(title)}</h4><p>${esc(text)}</p><div class="row">${exAr?`<button class="pill" data-say="${esc(exAr)}">${ic('spk')}Слушать</button>`:''}<button class="pill" data-ru="${esc(text)}">${ic('spk')}Объяснение</button></div>${extra}<button class="go" id="next">Дальше</button></div>`}
+function answer(k){const t=P.tasks[P.idx];if(P.done)return;P.done=true;const ok=k===t.ans;
+ document.querySelectorAll('.opt').forEach((b,j)=>{if(j===t.ans)b.classList.add('ok');else if(j===k)b.classList.add('bad')});sfx(ok);
+ if(ok){P.xp+=10;sheet(true,['Верно!','Отлично!','Машааллах!','Правильно!'][Math.floor(Math.random()*4)],t.ex,t.exAr)}
+ else{P.hearts--;P.miss++;P.tasks.push({...t,...(t.opts?(()=>{const o=shuf(t.opts.map((x,j)=>[x,j]));return{opts:o.map(x=>x[0]),ans:o.findIndex(x=>x[1]===t.ans)}})():{})});sheet(false,'Не совсем',t.ex,t.exAr)}}
+function judged(text,alts){const t=P.tasks[P.idx];const cand=[text,...(alts||[])];const s=Math.max(...cand.map(c=>sim(c,t.acc)));const pct=Math.round(s*100);
+ const mt=document.getElementById('mt');if(mt)mt.style.width=pct+'%';P.tries++;
+ if(!text){showHeard('Ничего не услышал. Говори громче и ближе к телефону.',false);return}
+ if(s>=t.thr){P.done=true;P.xp+=15;sfx(true);sheet(true,'Совпадение '+pct+'%',t.x,t.ar)}
+ else{sfx(false);const extra=P.tries>=2?`<div class="self" style="margin-bottom:10px"><button class="go alt" id="skip">Пропустить</button><button class="go alt" id="selfOk">Я прочитал верно</button></div>`:'';
+  const s2=document.getElementById('sh');s2.innerHTML=`<div class="sheet bad"><h4>Совпадение ${pct}% — попробуй ещё</h4><p>${esc(t.x)}</p><div class="row"><button class="pill" data-say="${esc(t.ar)}">${ic('spk')}Образец</button></div>${extra}<button class="go" id="retry">Ещё раз</button></div>`}}
+function next(){if(P.hearts<=0)return drawEnd(false);P.idx++;if(P.idx>=P.tasks.length)return drawEnd(true);drawTask()}
+function drawEnd(win){view='end';let st=0;if(win){st=P.miss===0?3:P.miss===1?2:1;prog.stars[P.i]=Math.max(prog.stars[P.i]||0,st);prog.xp+=P.xp;store.set('ms-prog',prog)}
+ app.innerHTML=`<div class="res"><div class="stars">${[1,2,3].map(n=>ic('star',n<=st?'on':'')).join('')}</div><h2>${win?(st===3?'Без ошибок!':'Уровень пройден!'):'Жизни закончились'}</h2><p>${win?`+${P.xp} опыта. ${esc(LV[P.i].name)}.`:'Ничего страшного — повтори уровень, ошибки уже знакомы.'}</p>
+ ${win&&LV[P.i+1]?`<button class="go" id="nextLv" style="max-width:320px">Следующий уровень</button>`:''}<button class="go ${win?'alt':''}" id="again" style="max-width:320px">${win?'Пройти ещё раз':'Попробовать снова'}</button><button class="go alt" id="toMap" style="max-width:320px">На карту</button></div>`;if(win)sfx(true)}
+// ---------- события
+app.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,id=b.id;
+ if(d.lv!=null)return startLevel(+d.lv);
+ if(id==='slow'){slow=!slow;store.set('ms-slow',slow);b.setAttribute('aria-pressed',slow);return}
+ if(id==='quit'){if(rec.on)stopRec();return drawMap()}
+ if(d.o!=null)return answer(+d.o);
+ if(id==='pAr'){const t=P.tasks[P.idx];return speak(t.au||t.ar)}
+ if(id==='pRu'){const t=P.tasks[P.idx];return speak(t.t+'. '+t.x.replace(/[؀-ۿ]+/g,''),'ru')}
+ if(d.say!=null)return speak(d.say);
+ if(d.ru!=null)return speak(d.ru.replace(/[؀-ۿ]+/g,''),'ru');
+ if(id==='mic'){if(P.done)return;if(rec.on)return stopRec();document.getElementById('sh').innerHTML='';const t=P.tasks[P.idx];return startRec(t.long,judged)}
+ if(id==='retry'){document.getElementById('sh').innerHTML='';showHeard('Нажми на микрофон и произнеси',false);return}
+ if(id==='selfOk'){P.done=true;P.xp+=10;sfx(true);const t=P.tasks[P.idx];return sheet(true,'Хорошо!',t.x,t.ar)}
+ if(id==='selfNo'){const t=P.tasks[P.idx];return speak(t.au||t.ar)}
+ if(id==='skip'){P.done=true;return next()}
+ if(id==='next')return next();
+ if(id==='nextLv')return startLevel(P.i+1);
+ if(id==='again')return startLevel(P.i);
+ if(id==='toMap')return drawMap()});
+drawMap();
+}
+</script>
+<script>try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}</script>
+</body>
+</html>

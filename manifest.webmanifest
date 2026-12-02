@@ -1,0 +1,16 @@
+{
+  "name": "Муаллим сани — аркада",
+  "short_name": "Муаллим сани",
+  "description": "От арабских букв к чтению Корана по таджвиду",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b272a",
+  "theme_color": "#0b272a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}
